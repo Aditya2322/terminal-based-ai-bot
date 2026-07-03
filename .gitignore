@@ -1,2 +1,4 @@
 outputs
 .venv
+
+js-hf-chatbot/.env
