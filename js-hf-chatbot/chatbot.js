@@ -1,11 +1,26 @@
 import { InferenceClient } from "@huggingface/inference";
 import readline from "readline";
 import dotenv from "dotenv";
+import path from 'path';
+import { fileURLToPath } from 'url';
 
-// Load the API key from the .env file
-dotenv.config();
+// 1. Setup absolute paths to ensure .env is found
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.join(__dirname, '.env') });
 
-const client = new InferenceClient(process.env.HF_TOKEN);
+// 2. Safely validate the token
+const token = process.env.HF_TOKEN;
+
+if (!token) {
+  console.error("CRITICAL ERROR: HF_TOKEN is missing in your .env file!");
+  console.error("Searched in:", path.join(__dirname, '.env'));
+  process.exit(1);
+}
+
+// 3. Initialize client by passing the token directly as a string
+const client = new InferenceClient(token);
+
 const rl = readline.createInterface({
   input: process.stdin,
   output: process.stdout
@@ -66,7 +81,6 @@ const chatLoop = () => {
     messages.push({ role: "user", content: userInput });
 
     try {
-      // Swapped to a smaller, free, ungated model!
       let response = await client.chatCompletion({
         model: "Qwen/Qwen2.5-7B-Instruct", 
         messages: messages,
@@ -93,7 +107,6 @@ const chatLoop = () => {
           }
         }
 
-        // Swapped the model here too!
         response = await client.chatCompletion({
           model: "Qwen/Qwen2.5-7B-Instruct",
           messages: messages,
@@ -107,7 +120,6 @@ const chatLoop = () => {
       messages.push({ role: "assistant", content: responseMessage.content });
 
     } catch (error) {
-      // UPDATED: This will now print the FULL error from Hugging Face so we can see exactly what is wrong
       console.error(`\n[!] An error occurred:`, error);
     }
 
