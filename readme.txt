@@ -22,11 +22,11 @@ npm init -y
 Step 2: Install the Node Modules
 npm install @huggingface/inference dotenv
 
-Step 3: Secure Your API Key in .env
+Step 3: Create a .env
 HF_TOKEN=hf_your_actual_token_here
 
 Step 4: Write the Chatbot Code
-Create a new file named chatbot.js and write the following code for init
+Create a new file named chatbot.js and write the following code for it
 
 Step 5: Run the Chatbot
 node chatbot.js
